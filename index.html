@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Quote</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+      background-size: cover;
+      background-position: center;
+      transition: 0.4s ease;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 750px;
+      padding: 35px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 34px;
+    }
+
+    #quote {
+      font-size: 28px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    #author {
+      color: #cbd5e1;
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+
+    .buttons, .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: white;
+      color: black;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+
+    input[type="color"] {
+      width: 55px;
+      height: 42px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    #imageUrl {
+      min-width: 250px;
+      max-width: 100%;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Daily Quote</h1>
+    <div id="quote">Loading...</div>
+    <div id="author"></div>
+
+    <div class="buttons">
+      <button onclick="getDailyQuote()">Daily Quote</button>
+      <button onclick="getRandomQuote()">Random Quote</button>
+      <button onclick="toggleLanguage()">Switch Language</button>
+    </div>
+
+    <div class="controls">
+      <select id="bgType" onchange="applyBackground()">
+        <option value="gradient">Gradient</option>
+        <option value="solid">Solid Color</option>
+        <option value="image">Image</option>
+      </select>
+
+      <input type="color" id="color1" value="#0f172a" onchange="applyBackground()" />
+      <input type="color" id="color2" value="#1e293b" onchange="applyBackground()" />
+      <input type="color" id="color3" value="#334155" onchange="applyBackground()" />
+
+      <input type="text" id="imageUrl" placeholder="Paste image URL" />
+      <button onclick="applyBackground()">Apply Background</button>
+    </div>
+
+    <div class="footer">Your settings are saved automatically</div>
+  </div>
+
+  <script>
+    let currentLanguage = localStorage.getItem("language") || "en";
+
+    const localQuotes = {
+      en: [
+        { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+        { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+        { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+        { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+        { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" }
+      ],
+      ar: [
+        { text: "النجاح هو مجموعة من الجهود الصغيرة التي تتكرر يومًا بعد يوم.", author: "روبرت كولير" },
+        { text: "ابدأ من مكانك، واستخدم ما لديك، وافعل ما تستطيع.", author: "آرثر آش" },
+        { text: "يبدو كل شيء مستحيلاً حتى يتم إنجازه.", author: "نيلسون مانديلا" },
+        { text: "آمن بنفسك، وقد قطعت نصف الطريق.", author: "ثيودور روزفلت" },
+        { text: "لا تؤجل عمل اليوم إلى الغد.", author: "حكمة" }
+      ]
+    };
+
+    function showQuote(text, author) {
+      const quoteElement = document.getElementById("quote");
+      const authorElement = document.getElementById("author");
+
+      quoteElement.textContent = `"${text}"`;
+      authorElement.textContent = `— ${author}`;
+
+      if (currentLanguage === "ar") {
+        quoteElement.style.direction = "rtl";
+        authorElement.style.direction = "rtl";
+      } else {
+        quoteElement.style.direction = "ltr";
+        authorElement.style.direction = "ltr";
+      }
+    }
+
+    function getQuoteIndex() {
+      const today = new Date();
+      return today.getDate() % localQuotes[currentLanguage].length;
+    }
+
+    function getDailyQuote() {
+      const q = localQuotes[currentLanguage][getQuoteIndex()];
+      showQuote(q.text, q.author);
+    }
+
+    function getRandomQuote() {
+      const quotes = localQuotes[currentLanguage];
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      const q = quotes[randomIndex];
+      showQuote(q.text, q.author);
+    }
+
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === "en" ? "ar" : "en";
+      localStorage.setItem("language", currentLanguage);
+      document.documentElement.lang = currentLanguage;
+      getDailyQuote();
+    }
+
+    function applyBackground() {
+      const bgType = document.getElementById("bgType").value;
+      const color1 = document.getElementById("color1").value;
+      const color2 = document.getElementById("color2").value;
+      const color3 = document.getElementById("color3").value;
+      const imageUrl = document.getElementById("imageUrl").value.trim();
+
+      localStorage.setItem("bgType", bgType);
+      localStorage.setItem("color1", color1);
+      localStorage.setItem("color2", color2);
+      localStorage.setItem("color3", color3);
+      localStorage.setItem("imageUrl", imageUrl);
+
+      if (bgType === "solid") {
+        document.body.style.background = color1;
+        document.body.style.backgroundImage = "none";
+      } else if (bgType === "gradient") {
+        document.body.style.background = `linear-gradient(135deg, ${color1}, ${color2}, ${color3})`;
+        document.body.style.backgroundImage = "none";
+      } else if (bgType === "image" && imageUrl) {
+        document.body.style.background = "none";
+        document.body.style.backgroundImage = `url('${imageUrl}')`;
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+      }
+    }
+
+    function loadSavedSettings() {
+      const bgType = localStorage.getItem("bgType") || "gradient";
+      const color1 = localStorage.getItem("color1") || "#0f172a";
+      const color2 = localStorage.getItem("color2") || "#1e293b";
+      const color3 = localStorage.getItem("color3") || "#334155";
+      const imageUrl = localStorage.getItem("imageUrl") || "";
+
+      document.getElementById("bgType").value = bgType;
+      document.getElementById("color1").value = color1;
+      document.getElementById("color2").value = color2;
+      document.getElementById("color3").value = color3;
+      document.getElementById("imageUrl").value = imageUrl;
+
+      document.documentElement.lang = currentLanguage;
+      applyBackground();
+    }
+
+    loadSavedSettings();
+    getDailyQuote();
+  </script>
+</body>
+</html>
